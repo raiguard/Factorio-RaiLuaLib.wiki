@@ -1,4 +1,4 @@
-`local migrations = require('__RaiLuaLib__/lualib/migrations')`.
+`local migration = require('__RaiLuaLib__/lualib/migration')`.
 
 The migrations module is one of the simplest modules in RaiLuaLib, but it is no less useful. This module aims to solve all of the headaches and complexities surrounding migrations. In fact, all of the other modules in the lualib use this one to do their own migrations!
 
@@ -22,7 +22,7 @@ For use in `on_configuration_changed`: Retrieves the mod version from the event,
 ```LUA
 event.on_configuration_changed(function(e)
   if
-    migrations.on_config_changed(e, {
+    migration.on_config_changed(e, {
       ['1.1.0'] = function()
         global.foo = 'bar'
       end,
@@ -58,4 +58,4 @@ The module will iterate over the table in order, and check each version to see i
 ## Version number format
 Factorio mod version are always formatted with three numbers, separated by dots. The migrations module can handle any amount of numbers separated by dots. For example, `2`, `6.2.4778.2.8`, and `00001.00002.00003` will all work. This allows you to use the migrations module not only for your actual mod version, but for other things inside of your mod that you define yourself.
 
-For example, in a production planner mod, you might add support for importing/exporting production lines via exchange strings. You could add a version number at the beginning of this string, it could be as simple as one number. Then you could use the migrations module to handle migrating old strings if the user gives you one. You would use the `migrations.generic()` function in this case.
+For example, in a production planner mod, you might add support for importing/exporting production lines via exchange strings. You could add a version number at the beginning of this string, it could be as simple as one number. Then you could use the migrations module to handle migrating old strings if the user gives you one. You would use the `migration.generic()` function in this case.
