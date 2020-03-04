@@ -18,5 +18,5 @@ Each module's documentation lists the functions available, usage for each one, a
 
 - [Event](Event-Module)
 - [GUI](GUI-Module)
-- [Migrations](Migrations-Module)
+- [Migration](Migration-Module)
 - [Translation](Translation-Module)
