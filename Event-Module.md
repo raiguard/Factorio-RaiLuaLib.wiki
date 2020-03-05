@@ -1,10 +1,10 @@
-Use the event module by copying it into your mod and requiring it: `local event = require('__RaiLuaLib__/lualib/event')`.
+Use the event module by copying it into your mod and requiring it: `local event = require('__RaiLuaLib__.lualib.event')`.
 
 Factorio's mod API only allows you to register _one_ handler to a given event. This module allows you to easily register _multiple_ handlers to a given event, allowing you to compartmentalize your code and avoid giant if/else chains.
 
 To adapt existing mods to use the module, simply replace all instances of `script.on_event` with `event.register`, and everything should work. Then you can explore using the other features of the module.
 
-[Click to view usage examples](https://github.com/raiguard/Factorio-SmallMods/blob/master/RaiLuaLib/tests/event/control.lua)
+[Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/tests/event/control.lua)
 
 ## Function documentation
 ### event.register(id, handler[, [options](#Options-table)])
