@@ -1,9 +1,9 @@
 RaiLuaLib is being made for my personal use, but I am designing it in a way that will allow others to use it as well. This wiki contains documentation on how to use the lualib.
 
 ### File paths
-All modules are contained in the `__RaiLuaLib__/lualib`, and that is how you will require them. For example, `local event = require('__RaiLuaLib__/lualib/event')`. Each module's filename is just the name of the module, lowercase.
+All modules are contained in the `__RaiLuaLib__.lualib` directory, and that is how you will require them. For example, `local event = require('__RaiLuaLib__.lualib.event')`. Each module's filename is just the name of the module, lowercase.
 
-Requires **must** use slashes (`/`), **not** periods (`.`). If you use periods in your requires, bad things will happen!
+Requires **must** use periods (`.`), **not** slashes (`/`). If you use slashes in your requires, bad things will happen!
 
 ### Global data
 Several of the modules deal with data in the `global` table. These are all kept under `global.__lualib`. _DO NOT, UNDER ANY CIRCUMSTANCES, MANUALLY MODIFY OR READ THIS TABLE!_ Do everything through the functions provided by the lualib. If not, things will break!
