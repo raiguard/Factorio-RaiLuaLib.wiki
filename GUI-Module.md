@@ -1,8 +1,8 @@
 _WORK IN PROGRESS_
 
-Use the GUI module by requiring it: `local gui = require('__RaiLuaLib__lualib/gui')`
+Use the GUI module by requiring it: `local gui = require('__RaiLuaLib__.lualib.gui')`
 
-[Click to view usage examples](https://github.com/raiguard/Factorio-SmallMods/blob/master/RaiLuaLib/tests/gui/control.lua)
+[Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/tests/gui/control.lua)
 
 ## Function documentation
 ### gui.build(parent, [template](#Template-format)[, name, player_index])
