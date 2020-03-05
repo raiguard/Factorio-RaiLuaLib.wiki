@@ -1,4 +1,4 @@
-`local migration = require('__RaiLuaLib__/lualib/migration')`.
+`local migration = require('__RaiLuaLib__.lualib.migration')`.
 
 The migrations module is one of the simplest modules in RaiLuaLib, but it is no less useful. This module aims to solve all of the headaches and complexities surrounding migrations. In fact, all of the other modules in the lualib use this one to do their own migrations!
 
