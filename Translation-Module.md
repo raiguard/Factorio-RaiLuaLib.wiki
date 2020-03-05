@@ -1,7 +1,4 @@
-Use the translation module by requiring it: `local translation = require('__RaiLuaLib__/lualib/translation')`.
-
-**DEPENDENCIES**:
-- `event`
+Use the translation module by requiring it: `local translation = require('__RaiLuaLib__.lualib.translation')`.
 
 ## Set up a translation
 The module does not set up data for you - it takes the data you give it and translates it, then gives you the result when it's done. So you must set up the translation data table yourself.
