@@ -1,3 +1,5 @@
+_**THIS PAGE CONTAINS OUTDATED INFORMATION, AND IS PENDING A REWRITE.**_
+
 Use the event module by copying it into your mod and requiring it: `local event = require('__RaiLuaLib__.lualib.event')`.
 
 Factorio's mod API only allows you to register _one_ handler to a given event. This module allows you to easily register _multiple_ handlers to a given event, allowing you to compartmentalize your code and avoid giant if/else chains.
@@ -8,13 +10,11 @@ To adapt existing mods to use the module, simply replace all instances of `scrip
 
 ## Function documentation
 ### event.register(id, handler[, [options](#Options-table)])
-Registers the handler for the given event(s).
+Registers the handler for the given static (non-conditional) event(s).
 #### Parameters
 - id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to invoke the handler on.
 - handler :: function: The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
 - options :: table (optional): Additional options.
-#### Returns
-- event :: event: An instance of the module to allow for function call chaining.
 #### Usage
 ```LUA
 -- Register an event to run on every tick
@@ -23,12 +23,6 @@ event.register(defines.events.on_tick, function(e) game.print(game.tick) end)
 event.register(-10, function(e) game.print('Every 10 ticks') end)
 -- Alternatively, use the bootstrap event shortcut
 event.on_nth_tick(5, function(e) game.print('Every 5 ticks') end)
--- Conditionally register an event for all players
-event.on_built_entity(function(e) game.print('Something was built!') end, {name='print_when_built'})
--- Conditionally register an event for a specific player
-event.on_built_entity(player_built_entity, {name='player_built_entity', player_index=player_index})
--- Function call chaining
-event.register(event1, handler1).register(event2, handler2)
 ```
 #### Syntax shortcuts
 This function can be syntax-shortcutted to make for cleaner code. If you're only registering a handler to one event, and if that event is in [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events) or is a bootstrap event, you can replace `event.register` with `event.event_name`. For example, `event.register(defines.events.on_gui_click, ...)` becomes `event.on_gui_click(...)`.
@@ -42,24 +36,25 @@ event.on_init(function() global.players = {} end)
 event.on_gui_click(function(e) game.print('clicked!') end, {gui_filters='my_button'})
 ```
 
-### event.deregister(id, handler[, name, player_index])
-Deregisters the handler from the given event(s). Only useful for conditional events.
+### event.register_conditional(conditional_events)
+Registers conditional events that can be enabled/disabled during runtime. This makes the events available for use, but does not enable them.
 #### Parameters
-- id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to deregister the handler from.
-- handler :: function: The handler to deregister.
-- name :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string) (optional): The name of the conditional event you're deregistering.
-- player_index :: [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int) (optional): The player index that you're deregistering this conditional event from.
-#### Returns
-- event :: event: An instance of the module to allow for function call chaining.
+- conditional_events :: _[conditional_events](#conditional-events)_: The conditional events to register.
 #### Usage
 ```LUA
--- Deregister a conditional event from all players.
-event.deregister(defines.events.on_built_entity, print_when_built, 'print_when_built')
--- Deregister a conditional event from a specific player.
-event.deregister(defines.events.on_built_entity, player_built_entity, 'player_built_entity', player_index)
--- Function call chaining
-event.deregister(event1, handler1, con_name1, player_index1).register(event2, handler2, con_name2, player_index2)
+-- register conditional events
+event.register_conditional{
+  place_fire_at_feet = {id=defines.events.on_tick, handler=place_fire},
+  void_chests_tick = {id=defines.events.on_tick, handler=void_chests
+}
 ```
+
+### event.enable(name[, player_index, gui_filters])
+Enables the given conditional event, either globally or for a specific player. Also sets the event's GUI filters if given.
+#### Parameters
+- name :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_: The name of the conditional event to enable.
+- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player for whom this event is being enabled.
+- gui_filters :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html), or array of [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html): Player-specific GUI filters to apply to this event. See [GUI Filters](#gui-filters).
 
 ### event.raise(id, table)
 Raises an event as if it was actually called. Literally just a tie-in for script.raise_event, so it behaves identically.
