@@ -56,7 +56,7 @@ Enables the given conditional event, either globally or for a specific player. A
 - player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player for whom this event is being enabled.
 - gui_filters :: _[gui_filters](#gui-filters)_ (optional): Player-specific GUI filters to apply to this event.
 #### Usage
-``LUA
+```LUA
 -- enable a global conditional event
 event.enable('void_chests_tick')
 -- enable a conditional event for a specific player
