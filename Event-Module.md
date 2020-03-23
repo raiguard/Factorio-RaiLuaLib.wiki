@@ -14,6 +14,7 @@ Registers the handler for the given static (non-conditional) event(s).
 #### Parameters
 - id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to invoke the handler on.
 - handler :: function: The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
+- gui_filters :: _(gui_filters)[#gui-filters]_ (optional): GUI filters to match for this event.
 - options :: table (optional): Additional options.
 #### Usage
 ```LUA
@@ -163,6 +164,8 @@ if event.is_registered('print_when_built') then game.print('someone registered t
 -- check if a conditional event is enabled for a specific player
 if event.is_registered('player_built_entity', e.player_index) then game.print(game.get_player(e.player_index).name..' registered the event!') end)
 ```
+
+### event.update_gui_filters(
 
 ## Options table
 The _event.register_ function has an `options` table as an optional parameter. The table can have any of the following members:
