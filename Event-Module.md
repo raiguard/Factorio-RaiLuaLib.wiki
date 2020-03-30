@@ -1,7 +1,5 @@
 _**THE INFO ON THIS PAGE IS UP-TO-DATE, BUT IS INCOMPLETE.**_
 
-Use the event module by copying it into your mod and requiring it: `local event = require('__RaiLuaLib__.lualib.event')`.
-
 Factorio's mod API only allows you to register _one_ handler to a given event. This module allows you to easily register _multiple_ handlers to a given event, allowing you to compartmentalize your code and avoid giant if/else chains.
 
 To adapt existing mods to use the module, simply replace all instances of `script.on_event` with `event.register`, and everything should work. Then you can explore using the other features of the module.
@@ -14,7 +12,6 @@ Registers the handler for the given static (non-conditional) event(s).
 #### Parameters
 - id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to invoke the handler on.
 - handler :: function: The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
-- gui_filters :: _(gui_filters)[#gui-filters]_ (optional): GUI filters to match for this event.
 - options :: table (optional): Additional options.
 #### Usage
 ```LUA
