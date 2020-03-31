@@ -1,4 +1,4 @@
-_**THE INFO ON THIS PAGE IS UP-TO-DATE, BUT IS INCOMPLETE.**_
+`local event = require('__RaiLuaLib__.lualib.event')`
 
 Factorio's mod API only allows you to register _one_ handler to a given event. This module allows you to easily register _multiple_ handlers to a given event, allowing you to compartmentalize your code and avoid giant if/else chains.
 
@@ -12,6 +12,7 @@ Registers the handler for the given static (non-conditional) event(s).
 #### Parameters
 - id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to invoke the handler on.
 - handler :: function: The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
+- gui_filters :: _[gui_filters](#gui-filters)_: Static GUI filters to match for this event.
 - options :: table (optional): Additional options.
 #### Usage
 ```LUA
@@ -190,10 +191,10 @@ You can enable and disable conditional events using `event.enable()` and `event.
 ### Per-player conditional events
 Often times, you will want to enable conditional events for specific players. To do this, you provide a `player_index` as the second argument to `event.enable()` or `event.enable_group()`. This will add that player to a list of players registered to that event, which will be passed to that event's handlers as `e.registered_players`. When disabling per-player events, the handler will only actually be deregistered when all players have disabled it. This eliminates the need for the modder to do per-player tracking.
 
-### GUI Filters
-Conditional events also support _gui filters_, passed as the third parameter to `event.enable()` and `event.enable_group()`. GUI filters come in three varieties:
+## GUI Filters
+`event.register`, `event.enable`, and `event.enable_group` all take an optional `gui_filters` parameter. GUI filters are defined as follows:
+
 - A [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string) corresponding to an element's name
 - An [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int) corresponding to an element's index
-- A [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html) itself
 
 The value of `gui_filters` can be one of these three things, or an array of any combination of these. GUI filters are unique to each player, and are stored separately for each. The handler will fire if any one of the GUI filters match.
