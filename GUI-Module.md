@@ -61,6 +61,20 @@ The GUI module will add all templates contained in the `children` table as child
 }}
 ```
 
+#### _style_mods_ parameter
+_style_mods_ allows you to perform runtime style modifications inside the template. This is simply a table of `key=value`.
+
+```LUA
+{type='flow', style_mods={horizontally_stretchable=true, height=24}}
+```
+
+#### _mods_ parameter
+This parameter lets you perform runtime modifications to the element itself. Anything contained in [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html) is accessible and modifiable.
+
+```LUA
+{type='button', caption='Hello!', mods={enabled=false}}
+```
+
 #### _template_ parameter
 The template parameter is a string with a path to a template in the _[GuiTemplateLibrary](#guitemplatelibrary)_ table. The contents of the template will be used as a base, onto which the other parameters for that element are applied. This allows one to store oft-used elements in the templates library, avoiding redundant code and making it easy to modify.
 
@@ -88,8 +102,8 @@ This parameter will act as a prefix to any `handlers` parameters in children of 
 
 ```LUA
 gui.build(parent, {
-  {type='frame', style='dialog_frame', direction='vertical', handlers_prefix='dialog', children={
-    {type='flow', handlers_prefix='titlebar', children={
+  {type='frame', style='dialog_frame', direction='vertical', handlers_prefix='dialog.', children={
+    {type='flow', handlers_prefix='titlebar.', children={
       {type='label', style='frame_title', caption='Foo'},
       {template='pushers.horizontal'}
       -- actual handlers path string is 'dialog.titlebar.close_button':
@@ -107,7 +121,11 @@ The return value of `gui.build` is an _output_ table. This table starts empty, b
 ```
 
 ### GuiUpdateTemplate
+An "update template" has a basic structure similar to that of a regular template. The difference here is that you will not be creating any new elements - just modifying or destroying them.
 
+The following parameters are not allowed in update templates:
+- template
+- 
 
 ### GuiTemplateLibrary
 
