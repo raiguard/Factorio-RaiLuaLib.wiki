@@ -10,11 +10,11 @@ The GUI module greatly eases the process of creating and managing complex GUIs. 
 ### gui.build(parent, [templates](#Template-format))
 Creates a GUI from the given templates.
 #### Parameters
-- parent :: [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html): Element that the GUI will be placed in.
+- parent :: _[LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html)_: Element that the GUI will be placed in.
 - templates :: Array of _[GuiTemplate](#guitemplate)_: The templates.
 #### Returns
-- output :: table: The output table as defined by the templates.
-- gui_filters :: table: Dictionary of conditional_event_name -> array of element id. (TODO: expound on this)
+- output :: _table_: The output table as defined by the templates.
+- gui_filters :: _[GuiFiltersTable](#guifilterstable)_: Dictionary of conditional_event_name -> array of element id. (TODO: expound on this)
 
 ### gui.update(parent, [update_template](#Update-template-format))
 Updates a GUI from the given template
@@ -62,12 +62,49 @@ The GUI module will add all templates contained in the `children` table as child
 ```
 
 #### _template_ parameter
-Each table in a GUI template can have a `template` parameter. This parameter points to a template in the `gui.templates` table. The contents of this template will be used as a base, onto which the contents that you provide will be applied. This lets you store oft-used elements in the `gui.templates` table, to avoid redundant code.
+The template parameter is a string with a path to a template in the _[GuiTemplateLibrary](#guitemplatelibrary)_ table. The contents of the template will be used as a base, onto which the other parameters for that element are applied. This allows one to store oft-used elements in the templates library, avoiding redundant code and making it easy to modify.
+
+```LUA
+gui.templates:extend{
+  pushers = {
+    both = {type='empty-widget', style_mods={horizontally_stretchable=true, vertically_stretchable=true}},
+    horizontal = {type='empty-widget', style_mods={horizontally_stretchable=true}},
+    vertical = {type='empty-widget', style_mods={vertically_stretchable=true}},
+  }
+}
+
+gui.build(frame, {
+  {type='label', style='frame_title', caption='Foo'},
+  {template='pushers.horizontal'}
+  {type='sprite-button', style='close_button', sprite='utility/close_white'}
+})
+```
 
 #### _handlers_ parameter
+The handlers parameter is a string with a path to a group of handlers in the _[GuiHandlerLibrary](#guihandlerlibrary)_ table. These handlers will be registered to this element, and this element's ID will be added to the _[GuiFiltersTable](#guifilterstable)_ output for later reference.
 
+#### _handlers_prefix_ parameter
+This parameter will act as a prefix to any `handlers` parameters in children of that element. The prefixes will stack. This avoids the need to have a giant handlers string taking up tons of space on a single element.
+
+```LUA
+gui.build(parent, {
+  {type='frame', style='dialog_frame', direction='vertical', handlers_prefix='dialog', children={
+    {type='flow', handlers_prefix='titlebar', children={
+      {type='label', style='frame_title', caption='Foo'},
+      {template='pushers.horizontal'}
+      -- actual handlers path string is 'dialog.titlebar.close_button':
+      {type='sprite-button', style='close_button', sprite='utility/close_white', handlers='close_button'}
+    }
+  }
+})
+```
 
 #### _save_as_ parameter
+The return value of `gui.build` is an _output_ table. This table starts empty, but is added to by using the `save_as` parameter. This parameter is a string that contains the path where you would like the element to be saved.
+
+```LUA
+{template='close_button', save_as='titlebar.close_button'}
+```
 
 ### GuiUpdateTemplate
 
@@ -76,3 +113,6 @@ Each table in a GUI template can have a `template` parameter. This parameter poi
 
 
 ### GuiHandlerLibrary
+
+
+### GuiFiltersTable
