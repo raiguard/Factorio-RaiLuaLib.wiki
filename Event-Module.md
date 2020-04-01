@@ -7,7 +7,7 @@ To adapt existing mods to use the module, simply replace all instances of `scrip
 [Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/tests/event/control.lua)
 
 ## Function documentation
-### event.register(id, handler[, [options](#Options-table)])
+### event.register(id, handler[, gui_filters, [options](#Options-table)])
 Registers the handler for the given static (non-conditional) event(s).
 #### Parameters
 - id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to invoke the handler on.
@@ -198,3 +198,5 @@ Often times, you will want to enable conditional events for specific players. To
 - An [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int) corresponding to an element's index
 
 The value of `gui_filters` can be one of these three things, or an array of any combination of these. GUI filters are unique to each player, and are stored separately for each. The handler will fire if any one of the GUI filters match.
+
+While you define GUI filters as arrays, they are not actually stored as such. The module will convert it to a like-key table, allowing for quick lookup, and any functions that return GUI filters (`get_gui_filters` and `update_gui_filters`) will return them in this format. Therefore, do not use `ipairs` or `#` to iterate over a GUI filters table - always use `pairs`.
