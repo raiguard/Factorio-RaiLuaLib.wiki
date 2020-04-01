@@ -4,7 +4,7 @@ _WORK IN PROGRESS_
 
 The GUI module greatly eases the process of creating and managing complex GUIs. Easily build large GUI structures using GUI templates, and automatically register handlers to specific elements.
 
-[Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/tests/gui/control.lua)
+[Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/src/tests/gui/control.lua)
 
 ## Functions
 ### gui.build(parent, [templates](#Template-format))
@@ -61,21 +61,7 @@ The GUI module will add all templates contained in the `children` table as child
 }}
 ```
 
-#### _style_mods_ parameter
-_style_mods_ allows you to perform runtime style modifications inside the template. This is simply a table of `key=value`.
-
-```LUA
-{type='flow', style_mods={horizontally_stretchable=true, height=24}}
-```
-
-#### _mods_ parameter
-This parameter lets you perform runtime modifications to the element itself. Anything contained in [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html) is accessible and modifiable.
-
-```LUA
-{type='button', caption='Hello!', mods={enabled=false}}
-```
-
-#### _template_ parameter
+#### template
 The template parameter is a string with a path to a template in the _[GuiTemplateLibrary](#guitemplatelibrary)_ table. The contents of the template will be used as a base, onto which the other parameters for that element are applied. This allows one to store oft-used elements in the templates library, avoiding redundant code and making it easy to modify.
 
 ```LUA
@@ -94,10 +80,24 @@ gui.build(frame, {
 })
 ```
 
-#### _handlers_ parameter
+#### style_mods
+_style_mods_ allows you to perform runtime style modifications inside the template. This is simply a table of `key=value`.
+
+```LUA
+{type='flow', style_mods={horizontally_stretchable=true, height=24}}
+```
+
+#### mods
+This parameter lets you perform runtime modifications to the element itself. Anything contained in [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html) is accessible and modifiable.
+
+```LUA
+{type='button', caption='Hello!', mods={enabled=false}}
+```
+
+#### handlers
 The handlers parameter is a string with a path to a group of handlers in the _[GuiHandlerLibrary](#guihandlerlibrary)_ table. These handlers will be registered to this element, and this element's ID will be added to the _[GuiFiltersTable](#guifilterstable)_ output for later reference.
 
-#### _handlers_prefix_ parameter
+#### handlers_prefix
 This parameter will act as a prefix to any `handlers` parameters in children of that element. The prefixes will stack. This avoids the need to have a giant handlers string taking up tons of space on a single element.
 
 ```LUA
@@ -113,7 +113,7 @@ gui.build(parent, {
 })
 ```
 
-#### _save_as_ parameter
+#### save_as
 The return value of `gui.build` is an _output_ table. This table starts empty, but is added to by using the `save_as` parameter. This parameter is a string that contains the path where you would like the element to be saved.
 
 ```LUA
@@ -121,11 +121,19 @@ The return value of `gui.build` is an _output_ table. This table starts empty, b
 ```
 
 ### GuiUpdateTemplate
+_THIS SECTION IS INCOMPLETE AND IN PROGRESS_
 An "update template" has a basic structure similar to that of a regular template. The difference here is that you will not be creating any new elements - just modifying or destroying them.
 
-The following parameters are not allowed in update templates:
-- template
-- 
+```LUA
+gui.update(row_frame, {
+  {mods={style='button_disabled', enabled=false}},
+  {destroy=true},
+  {style_mods={horizontally_stretchable=true}, mods={caption='Updated!'}}
+})
+```
+
+#### mods
+Just like in _[GuiTemplate](#guitemplate)_, the _mods_ parameter will apply runtime changes to the element. Anything that is in 
 
 ### GuiTemplateLibrary
 
