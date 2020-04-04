@@ -1,22 +1,32 @@
-Use the translation module by requiring it: `local translation = require('__RaiLuaLib__.lualib.translation')`.
+WORK IN PROGRESS
 
-## Set up a translation
-The module does not set up data for you - it takes the data you give it and translates it, then gives you the result when it's done. So you must set up the translation data table yourself.
+`local translation = require('__RaiLuaLib__.lualib.translation')`.
 
-The format is an array, with each member being a table with `localised` and `internal` fields:
+[Click to view usage examples](https://github.com/raiguard/Factorio-RaiLualib/blob/master/src/tests/translation/control.lua).
 
-```
-{
-  {internal='iron-ore', localised={'item-name.iron-ore'}},
-  {internal='copper-ore', localised={'item-name.copper-ore'}},
-  ...
-}
-```
+# Functions
 
-What data you put in and where you get it is completely up to you. What's important is that `internal` will be the key you will use to access that translation, so make sure that it makes sense to you.
+## start(player, dictionary_name, data, options)
+Starts a translation.
 
-## Run a translation
-You will need to run translations for a player during `on_init` and `on_player_joined_game`. To do that, you use the `translation.start()` function.
+### Parameters
+- player :: [LuaPlayer](https://lua-api.factorio.com/latest/LuaPlayer.html)
+- dictionary_name :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
+- data :: [TranslationData](#translationdata)
+- options :: [TranslationOptions](#translationoptions)
 
+## cancel(player, dictionary_name)
+Cancels translation of the specified dictionary.
 
-_TO BE CONTINUED_
+### Parameters
+- player :: [LuaPlayer](https://lua-api.factorio.com/latest/LuaPlayer.html)
+- dictionary_name :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
+
+## cancel_all_for_player(player)
+Cancels all translations for the given player.
+
+### Parameters
+- player :: [LuaPlayer](https://lua-api.factorio.com/latest/LuaPlayer.html)
+
+## cancel_all()
+Cancels all mod translations.
