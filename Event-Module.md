@@ -1,3 +1,5 @@
+WORK IN PROGRESS
+
 `local event = require('__RaiLuaLib__.lualib.event')`
 
 Factorio's mod API only allows you to register _one_ handler to a given event. This module allows you to easily register _multiple_ handlers to a given event, allowing you to compartmentalize your code and avoid giant if/else chains.
@@ -6,14 +8,14 @@ To adapt existing mods to use the module, simply replace all instances of `scrip
 
 [Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/tests/event/control.lua)
 
-## Function documentation
-### event.register(id, handler[, gui_filters, [options](#Options-table)])
+## Functions
+### event.register(id, handler[, gui_filters, options])
 Registers the handler for the given static (non-conditional) event(s).
 #### Parameters
-- id :: [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string), or array of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events), [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int), [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The event ID(s) to invoke the handler on.
-- handler :: function: The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
-- gui_filters :: _[gui_filters](#gui-filters)_: Static GUI filters to match for this event.
-- options :: table (optional): Additional options.
+- id :: _[EventId](#eventid)_ or array of _[EventId](#eventid): The event ID(s) to invoke the handler on.
+- handler :: _function(event)_: The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
+- gui_filters :: _[GuiFilters](#guifilters)_ (optional): Static GUI filters to match for this event.
+- options :: _[EventOptions](#eventoptions)_ (optional): Additional options.
 #### Usage
 ```LUA
 -- Register an event to run on every tick
@@ -38,7 +40,7 @@ event.on_gui_click(function(e) game.print('clicked!') end, {gui_filters='my_butt
 ### event.register_conditional(conditional_events)
 Registers conditional events that can be enabled/disabled during runtime. This makes the events available for use, but does not enable them.
 #### Parameters
-- conditional_events :: _[conditional_events](#conditional-events)_: The conditional events to register.
+- conditional_events :: _[ConditionalEvents](#conditionalevents)_: The conditional events to register.
 #### Usage
 ```LUA
 -- register conditional events
@@ -52,8 +54,8 @@ event.register_conditional{
 Enables the given conditional event, either globally or for a specific player. Also sets the event's GUI filters if given.
 #### Parameters
 - name :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_: The name of the conditional event to enable.
-- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player for whom this event is being enabled.
-- gui_filters :: _[gui_filters](#gui-filters)_ (optional): Player-specific GUI filters to apply to this event.
+- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player to enable this event for.
+- gui_filters :: _[GuiFilters](#guifilters)_ (optional): Player-specific GUI filters to apply to this event.
 #### Usage
 ```LUA
 -- enable a global conditional event
@@ -68,7 +70,7 @@ event.enable('switch_state_changed', e.player_index, 'demo_switch')
 Disables a conditional event, globally or for a specific player.
 #### Parameters
 - name :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_: The name of the conditional event to disable.
-- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player for whom this event is being disabled.
+- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player to disable this event for.
 #### Usage
 ```LUA
 -- disable a global conditional event
@@ -79,12 +81,12 @@ event.disable('place_fire_at_feet', e.player_index)
 event.disable('switch_state_changed', e.player_index)
 ```
 
-### event.enable_group(name[, player_index, [gui_filters](#gui-filters)])
+### event.enable_group(name[, player_index, gui_filters])
 Enables a group of conditional events.
 #### Parameters
 - name :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_: The name of the group of conditional events to enable.
-- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player for whom this group of events is being enabled.
-- gui_filters :: _[gui_filters](#gui-filters)_ (optional): Player-specific GUI filters to apply to the events. These filters will be applied to all events in the group.
+- player_index :: _[int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)_ (optional): The player to enable this group of events for.
+- gui_filters :: _[GuiFilters](#guifilters)_ (optional): Player-specific GUI filters to apply to the events. These filters will be applied to all events in the group.
 #### Usage
 ```LUA
 -- enable a group of conditional events
@@ -97,7 +99,7 @@ event.enable_group('gui', e.player_index, 'my_element_name')
 Disables a group of conditional events.
 #### Parameters
 - name :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_: The name of the group of conditional events to disable.
-- player_index :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): The player for whom this group of events is being disabled.
+- player_index :: _[int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)_ (optional): The player to disable this group of events from.
 #### Usage
 ```LUA
 -- disable a group of conditional events
@@ -171,32 +173,36 @@ Updates the GUI filters for a conditional event.
 - filters :: _[gui_filters](#gui-filters)_: The GUI filters.
 - mode :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): One of `add`, `remove`, or `overwrite`. Defaults to `overwrite` if not given.
 
-## Options table
-When registering events, one of the parameters is an _options_ table. The table can have any of the following members:
-- skip_validation :: [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean): If true, validation of userdata will be skipped when the event is raised. This saves on performance, but doesn't protect against crashes relating to invalid userdata!
-- force_crc :: [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean): Forces a gamestate CRC check when the event is raised, to aid with testing for desyncs.
-- insert_at :: [int](https://lua-api.factorio.com/latest/Builtin-Types.html#insert): Inserts the handler at the given position in the event table, instead of at the back.
+## Concepts
+### EventId
+One of the following:
+- A member of [defines.events](https://lua-api.factorio.com/latest/defines.html#defines.events).
+- A [string](https://lua-api.factorio.com/latest/builtin-types.html#string) corresponding to a `custom-input` prototype name.
+- A negative [int](https://lua-api.factorio.com/latest/builtin-types.html#int) corresponding to an `nth_tick` value.
+- A positive [int](https://lua-api.factorio.com/latest/builtin-types.html#int) corresponding to a custom mod-generated event.
 
-## Conditional Events
-This module also makes it easy and painless to manage conditional event handlers. To register an event to be enabled/disabled conditionally, use the `register_conditional()` function either in the root scope, or in `on_init` and `on_load` if needed.
+### GuiFilters
 
-The function takes a table of event_name -> event_data. The event_name is a unique name for that conditional event, which will be used to enable/disable it. The event_data table is as follows:
-- id :: _[int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)_ or array of _[int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)_: The event ID(s) that this event will be registered to.
-- handler :: _function_: The event handler.
-- group :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ or array of _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_ (optional): Assigns this event to one or more groups.
-- options :: _[options](#Options-table)_ (optional): Event options.
 
-You can enable and disable conditional events using `event.enable()` and `event.disable()`. You can also use `event.enable_group()` and `event.disable_group()` to manipulate event groups.
+### EventOptions
+Table with the following optional members:
+- skip_validation :: _[boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean)_: If true, validation of userdata will be skipped when the event is raised. This saves on performance, but doesn't protect against crashes relating to invalid userdata!
+- force_crc :: _[boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean)_: Forces a gamestate CRC check when the event is raised, to aid with testing for desyncs.
+- insert_at :: _[int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)_: Inserts the handler at the given position in the event table, instead of at the back.
+- match_filter_strings :: _[boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean)_: If true, all string GUI filters will be iterated over with `string.match` if no exact matches are found. Significantly decreases performance, but allows partial names to be used as GUI filters.
 
-### Per-player conditional events
-Often times, you will want to enable conditional events for specific players. To do this, you provide a `player_index` as the second argument to `event.enable()` or `event.enable_group()`. This will add that player to a list of players registered to that event, which will be passed to that event's handlers as `e.registered_players`. When disabling per-player events, the handler will only actually be deregistered when all players have disabled it. This eliminates the need for the modder to do per-player tracking.
+#### Examples
+`{skip_validation=true, insert_at=1}`  
+`{force_crc=true}`  
+`{match_filter_strings=true}`
 
-## GUI Filters
-`event.register`, `event.enable`, and `event.enable_group` all take an optional `gui_filters` parameter. GUI filters are defined as follows:
+### ConditionalEvents
+Dictionary [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string) -> [table](https://lua-api.factorio.com/latest/Builtin-Types.html#table). Each table of this dictionary has the following fields:
+- id :: [EventId](#eventid) or array of _[EventId](#eventid)_: The event ID(s) to invoke the handler on.
+- handler :: function(event): The handler to run. Receives an event table [as defined in the Factorio documentation](https://lua-api.factorio.com/latest/events.html).
+- group :: [ConditionalEventGroup](#conditionaleventgroup) (optional): Assigns this event
+- gui_filters :: [GuiFilters](#guifilters) (optional): Static GUI filters to use for this event.
+- options :: [EventOptions](#eventoptions) (optional): Additional options.
 
-- A [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string) corresponding to an element's name
-- An [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int) corresponding to an element's index
+### ConditionalEventGroup
 
-The value of `gui_filters` can be one of these three things, or an array of any combination of these. GUI filters are unique to each player, and are stored separately for each. The handler will fire if any one of the GUI filters match.
-
-While you define GUI filters as arrays, they are not actually stored as such. The module will convert it to a like-key table, allowing for quick lookup, and any functions that return GUI filters (`get_gui_filters` and `update_gui_filters`) will return them in this format. Therefore, do not use `ipairs` or `#` to iterate over a GUI filters table - always use `pairs`.
