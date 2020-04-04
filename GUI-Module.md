@@ -7,30 +7,24 @@ The GUI module greatly eases the process of creating and managing complex GUIs. 
 [Click to view usage examples](https://github.com/raiguard/Factorio-RaiLuaLib/blob/master/src/tests/gui/control.lua)
 
 ## Functions
-### gui.build(parent, [templates](#Template-format))
+### build(parent, templates)
 Creates a GUI from the given templates.
 #### Parameters
-- parent :: _[LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html)_: Element that the GUI will be placed in.
-- templates :: Array of _[GuiTemplate](#guitemplate)_: The templates.
+- parent :: [LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html): Element that the GUI will be placed in.
+- templates :: array of [GuiTemplate](#guitemplate)
 #### Returns
-- output :: _table_: The output table as defined by the templates.
-- gui_filters :: _[GuiFiltersTable](#guifilterstable)_: Dictionary of conditional_event_name -> array of element id. (TODO: expound on this)
+- output :: [table](https://lua-api.github.com/latest/Builtin-Types.html#table): The output table as defined by the templates.
+- gui_filters :: [GuiFiltersTable](#guifilterstable)
 
-### gui.update(parent, [update_template](#Update-template-format))
-Updates a GUI from the given template
-#### Parameters
-- parent :: _[LuaGuiElement](https://lua-api.factorio.com/latest/LuaGuiElement.html)_: Element whose children will be updated.
-- template :: _[GuiUpdateTemplate](#update-template-format)_: The template.
-
-### gui.templates:extend(data)
+### templates:extend(data)
 Extends the GUI templates table.
 #### Parameters
-- data :: _[GuiTemplateLibrary](#guitemplatelibrary)_: The data to add.
+- data :: [GuiTemplateLibrary](#guitemplatelibrary)
 
-### gui.handlers:extend(data)
+### handlers:extend(data)
 Extends the GUI handlers table.
 #### Parameters
-- data :: _[GuiHandlerLibrary](#guihandlerlibrary)_: The data to add.
+- data :: [GuiHandlerLibrary](#guihandlerlibrary)
 
 ## Concepts
 ### GuiTemplate
@@ -120,25 +114,12 @@ The return value of `gui.build` is an _output_ table. This table starts empty, b
 {template='close_button', save_as='titlebar.close_button'}
 ```
 
-### GuiUpdateTemplate
-_THIS SECTION IS INCOMPLETE AND IN PROGRESS_
-An "update template" has a basic structure similar to that of a regular template. The difference here is that you will not be creating any new elements - just modifying or destroying them.
-
-```LUA
-gui.update(row_frame, {
-  {mods={style='button_disabled', enabled=false}},
-  {destroy=true},
-  {style_mods={horizontally_stretchable=true}, mods={caption='Updated!'}}
-})
-```
-
-#### mods
-Just like in _[GuiTemplate](#guitemplate)_, the _mods_ parameter will apply runtime changes to the element. Anything that is in 
+### GuiFiltersTable
+Dictionary [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string) -> [Event::GuiFilterTable](Event-Module#guifiltertable). Each key is the name of a conditional event, to which the filters were applied. This allows one to keep track of which GUI filters belong to certain copies of the same GUI.
 
 ### GuiTemplateLibrary
-
+This is a table with a custom structure. It contains element templates that can be accessed using the `template` parameter when defining an element.
 
 ### GuiHandlerLibrary
 
 
-### GuiFiltersTable
