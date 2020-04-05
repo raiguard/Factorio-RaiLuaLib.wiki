@@ -30,3 +30,24 @@ Cancels all translations for the given player.
 
 ### cancel_all()
 Cancels all mod translations.
+
+## Events
+### start_event
+`event.register(translation.start_event, handler)`
+Fired when a translation is started
+#### Contains
+- player_index :: [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)
+- dictionary_name :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
+
+### finish_event
+`event.register(translation.finish_event, handler)`
+Fired when a translation finishes.
+#### Contains
+- player_index :: [int](https://lua-api.factorio.com/latest/Builtin-Types.html#int)
+- dictionary_name :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
+- lookup :: [TranslationLookupTable](#translationlookuptable)
+- sorted_translations :: [SortedTranslationsTable](#sortedtranslationsTable)
+- translations :: [TranslationsTable](#translationstable)
+
+### canceled_event
+`event.register(translation.canceled_event, handler)`
