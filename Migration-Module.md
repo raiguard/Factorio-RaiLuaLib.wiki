@@ -1,23 +1,36 @@
 `local migration = require('__RaiLuaLib__.lualib.migration')`.
 
-The migrations module is one of the simplest modules in RaiLuaLib, but it is no less useful. This module aims to solve all of the headaches and complexities surrounding migrations. In fact, all of the other modules in the lualib use this one to do their own migrations!
+The migrations module is the simplest module in RaiLuaLib, but it is no less useful. This module aims to solve all of the headaches and complexities surrounding migrations. In fact, all of the other modules in the lualib use this one to do their own migrations!
 
 ## Functions
 ### migration.run(old_version, migrations_table, ...)
 Runs migrations on the given table.
 #### Parameters
-- old_version :: _[string](https://lua-api.factorio.com/latest/Builtin-Types.html#string)_: The old version that will be compared against. Migrations will be run for any versions newer than this.
-- migrations_table :: _[MigrationsTable](#migrations-table)_: The migrations to run.
+- old_version :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The old version that will be compared against. Migrations will be run for any versions newer than this.
+- migrations_table :: [MigrationsTable](#migrationstable): The migrations to run.
 - (any additional parameters will be passed to the individual migration functions).
+#### Usage
+```LUA
+migration.run('6', {
+  ['5'] = function()
+    global.foo = 'bar'
+    global.players[3] = nil
+  end,
+  ['7'] = function()
+    global.foo = nil
+  end
+})
+```
+This function will iterate over every entry in the table, comparing the table's key to the `old_version` that you provided. For every version that is newer than that old version, it runs that function. So in this case, the function would run the function for `'7'`, but not the one for `'5'`.
 
-### migration.on_config_changed(e, migrations_table, ...)
+### migration.on_config_changed(e, migrations_table, ...) -> [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
 For use in `on_configuration_changed`: Retrieves the mod version from the event, and runs any necessary version migrations.
 #### Parameters
-- e :: _EventData_: The event table as provided from the event.
-- migrations_table :: _[MigrationsTable](#migrations-table)_: The migrations to run.
+- e :: EventData: The event table as provided from the event.
+- migrations_table :: [MigrationsTable](#migrationstable): The migrations to run.
 - (any additional parameters will be passed to the individual migration functions).
 #### Returns
-- run_generic_migrations :: _[boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean)_: Whether to run generic migrations or not.
+- run_generic_migrations :: [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean): Whether to run generic migrations or not.
 #### Usage
 ```LUA
 event.on_configuration_changed(function(e)
@@ -30,7 +43,7 @@ event.on_configuration_changed(function(e)
         global.bar = foo
         global.foo = nil
       end
-    })
+    }, 42)
   then
     log('Running generic migrations')
     foo.bar()
@@ -38,10 +51,11 @@ event.on_configuration_changed(function(e)
   end
 end, {insert_at_front=true})
 ```
-The return value of this function will tell you whether or not you need to run _generic migrations_. These are migrations that you need to run when _any_ mods are changed, with the exception of when your mod has just been added (in which case setup is handled in _on_init_).
+_Generic migrations_ are things you need to do when _any_ mods are changed or updated. This would include things like refreshing a list of recipes, destroying and recreating GUIs, etc. The return value of `migration.on_config_changed` will tell you whether or not you need to run these migrations.
 
-## Migrations table
-The module works by iterating over a _migrations table_. This table is formatted with a version string as the key, and a function as the value:
+## Concepts
+### MigrationsTable
+Dictionary [MigrationVersion](#migrationversion) -> function:
 ```LUA
 {
   ['1.1.0'] = function()
@@ -53,9 +67,11 @@ The module works by iterating over a _migrations table_. This table is formatted
   end
 }
 ```
-The module will iterate over the table in order, and check each version to see if it is greater than the _old version_ that you provided as the first parameter. In the above example, if the old version is `1.0.6`, then it will run both of those migrations since both of those versions are newer. However, if the old version is `2.1.5`, it will only run the second migration, since the first migration is even older than the old version.
 
-## Version number format
-Factorio mod version are always formatted with three numbers, separated by dots. The migrations module can handle any amount of numbers separated by dots. For example, `2`, `6.2.4778.2.8`, and `00001.00002.00003` will all work. This allows you to use the migrations module not only for your actual mod version, but for other things inside of your mod that you define yourself.
+### MigrationVersion
+A [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string) containing at least one number. Numbers may be separated by periods (`.`) to form version strings. Any amount of numbers and periods are supported. Factorio itself (and all mods) use three numbers.
 
-For example, in a production planner mod, you might add support for importing/exporting production lines via exchange strings. You could add a version number at the beginning of this string, it could be as simple as one number. Then you could use the migrations module to handle migrating old strings if the user gives you one. You would use the `migration.run()` function in this case.
+#### Examples
+`'1'`  
+`'0.1.2'`  
+`'2020.4.3.1000.69'`
