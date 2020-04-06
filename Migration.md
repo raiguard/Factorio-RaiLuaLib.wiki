@@ -3,11 +3,11 @@
 The migrations module is the simplest module in RaiLuaLib, but it is no less useful. This module aims to solve all of the headaches and complexities surrounding migrations. In fact, all of the other modules in the lualib use this one to do their own migrations!
 
 ## Functions
-### migration.run(old_version, migrations_table, ...)
+### migration.run(old_version, migrations, ...)
 Runs migrations on the given table.
 #### Parameters
 - old_version :: [MigrationVersion](#migrationversion): The old version that will be compared against. Migrations will be run for any versions newer than this.
-- migrations_table :: [MigrationsTable](#migrationstable): The migrations to run.
+- migrations :: [MigrationsTable](#migrationstable): The migrations to run.
 - (any additional parameters will be passed to the individual migration functions).
 #### Usage
 ```LUA
@@ -23,11 +23,11 @@ migration.run('6', {
 ```
 This function will iterate over every entry in the table, comparing the table's key to the `old_version` that you provided. For every version that is newer than that old version, it runs that function. So in this case, the function would run the function for `'7'`, but not the one for `'5'`.
 
-### migration.on_config_changed(e, migrations_table, ...) -> [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
+### migration.on_config_changed(e, migrations, ...) -> [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#string)
 For use in `on_configuration_changed`: Retrieves the mod version from the event, and runs any necessary version migrations.
 #### Parameters
 - e :: EventData: The event table as provided from the event.
-- migrations_table :: [MigrationsTable](#migrationstable): The migrations to run.
+- migrations :: [MigrationsTable](#migrationstable): The migrations to run.
 - (any additional parameters will be passed to the individual migration functions).
 #### Returns
 - run_generic_migrations :: [boolean](https://lua-api.factorio.com/latest/Builtin-Types.html#boolean): Whether to run generic migrations or not.
