@@ -6,7 +6,7 @@ The migrations module is the simplest module in RaiLuaLib, but it is no less use
 ### migration.run(old_version, migrations_table, ...)
 Runs migrations on the given table.
 #### Parameters
-- old_version :: [string](https://lua-api.factorio.com/latest/Builtin-Types.html#string): The old version that will be compared against. Migrations will be run for any versions newer than this.
+- old_version :: [MigrationVersion](#migrationversion): The old version that will be compared against. Migrations will be run for any versions newer than this.
 - migrations_table :: [MigrationsTable](#migrationstable): The migrations to run.
 - (any additional parameters will be passed to the individual migration functions).
 #### Usage
