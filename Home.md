@@ -16,7 +16,7 @@ Several of the modules directly listen for certain game events. These will be us
 ### Module documentation
 Each module's documentation lists the functions available, usage for each one, and general tips and tricks on where and how to use the module.
 
-- [Event](Event-Module)
-- [GUI](GUI-Module)
-- [Migration](Migration-Module)
-- [Translation](Translation-Module)
+- [Event](Event)
+- [GUI](GUI)
+- [Migration](Migration)
+- [Translation](Translation)
