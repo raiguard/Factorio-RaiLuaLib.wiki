@@ -1,3 +1,5 @@
+# RAILUALIB IS BEING DEPRECATED, USE [FLIB](https://github.com/factoriolib/flib) INSTEAD!
+
 RaiLuaLib is being made for my personal use, but I am designing it in a way that will allow others to use it as well. This wiki contains documentation on how to use the lualib.
 
 ### File paths
